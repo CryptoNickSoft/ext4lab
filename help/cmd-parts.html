@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>parts — таблица разделов</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>parts — таблица разделов</h1>
+
+<h2>Синтаксис</h2>
+<pre class="cmd">ext4lab parts &lt;образ&gt; [--offset БАЙТ]</pre>
+
+<p>Показывает разделы GPT или MBR в файле-образе или на физическом диске. Команда только читает
+данные. Если таблица разделов не найдена, выводится соответствующее сообщение.</p>
+
+<h2>Что выводится</h2>
+<table>
+<tr><th>Поле</th><th>Смысл</th></tr>
+<tr><td><code>[N]</code></td><td>Номер раздела. Именно это значение передаётся в <code>--part</code>.</td></tr>
+<tr><td><code>gpt</code> / <code>mbr</code></td><td>Тип таблицы разделов.</td></tr>
+<tr><td>размер</td><td>Размер раздела в байтах.</td></tr>
+<tr><td>имя</td><td>Имя раздела (для GPT) или «Partition» (для MBR).</td></tr>
+<tr><td><code>type=</code></td><td>GUID типа раздела для GPT или шестнадцатеричный код типа для MBR.</td></tr>
+<tr><td><code>start=</code></td><td>Смещение раздела в байтах от начала носителя.</td></tr>
+</table>
+
+<h2>Пример для MBR</h2>
+<pre class="cmd">ext4lab parts disk.img</pre>
+<pre>  [0] mbr                33554432 B  Partition
+      type=131  start=1048576</pre>
+
+<p>Здесь <code>type=131</code> — это <code>0x83</code>, раздел Linux. Работа с ним:</p>
+<pre class="cmd">ext4lab info disk.img --part 0
+ext4lab ls   disk.img / --part 0</pre>
+
+<h2>Пример для GPT</h2>
+<p>Для GPT в поле имени выводится имя раздела, а в <code>type=</code> — GUID типа в каноническом
+виде. Разделы перечисляются в порядке таблицы, включая пропуски: нумерация соответствует
+индексам записей, поэтому <code>--part</code> всегда однозначен.</p>
+
+<h2>Типичные ситуации</h2>
+<table>
+<tr><th>Вывод</th><th>Что делать</th></tr>
+<tr><td><code>таблица разделов не найдена</code></td>
+    <td>Это либо «сырой» образ одной ФС, либо sparse-образ. Попробуйте <code>info</code> без
+    <code>--part</code>: утилита сама распознает sparse и начало ФС.</td></tr>
+<tr><td>раздел есть, но <code>info</code> по нему не открывается</td>
+    <td>Внутри раздела не ext4 либо смещение задано неверно. Проверьте <code>start=</code>
+    и попробуйте <code>--offset</code> вручную.</td></tr>
+<tr><td>несколько разделов</td>
+    <td>Выберите нужный по имени или размеру; обычно системный раздел Android — самый крупный.</td></tr>
+</table>
+
+<div class="note">
+<b>Замечание</b>
+<code>parts</code> не различает файловые системы и не проверяет их. Чтобы убедиться, что раздел
+действительно ext4, выполните <code>info --part N</code>.
+</div>
+
+<p><a href="cli.html">Синтаксис</a> · <a href="cmd-info.html">info</a> ·
+<a href="examples.html">Примеры</a></p>
+
+<p class="foot">ext4lab · справка · команда parts</p>
+</body>
+</html>

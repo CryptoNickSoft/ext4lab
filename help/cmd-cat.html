@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>cat — вывод файла</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>cat — вывод содержимого файла</h1>
+
+<h2>Синтаксис</h2>
+<pre class="cmd">ext4lab cat &lt;образ&gt; &lt;путь&gt; [-o ФАЙЛ] [--part N]</pre>
+
+<p>Читает файл из образа и выдаёт его содержимое. Без <code>-o</code> данные пишутся в stdout
+в двоичном режиме; с <code>-o</code> — в указанный файл. Файл читается по extent-карте,
+поэтому текст, двоичные данные и файлы с «дырами» обрабатываются одинаково корректно.</p>
+
+<h2>Примеры</h2>
+
+<h3>Текст в консоль</h3>
+<pre class="cmd">ext4lab cat system.img /system/build.prop</pre>
+<pre>ro.product.model=Example
+ro.build.version.release=13
+...</pre>
+
+<h3>Двоичный файл в файл</h3>
+<pre class="cmd">ext4lab cat system.img /system/lib64/libc.so -o libc.so</pre>
+
+<h3>Перенаправление</h3>
+<pre class="cmd">ext4lab cat system.img /system/etc/hosts &gt; hosts.txt
+ext4lab cat system.img /system/bin/sh &gt; sh.bin</pre>
+
+<p>Перенаправление безопасно: при выводе в stdout утилита включает двоичный режим и не
+преобразует переводы строк.</p>
+
+<h3>Проверка целостности</h3>
+<pre class="cmd">ext4lab cat image.img /big.bin -o big.bin
+certutil -hashfile big.bin SHA256</pre>
+
+<h2>Большие файлы</h2>
+<p>Данные читаются порциями по 1 МиБ, поэтому команда не требует памяти под весь файл.
+Скорость определяется в основном случайным доступом к блокам: для сильно фрагментированного
+файла она ниже.</p>
+
+<h2>Особенности</h2>
+<table>
+<tr><th>Объект</th><th>Поведение</th></tr>
+<tr><td>Обычный файл</td><td>Байт-в-байт содержимое.</td></tr>
+<tr><td>Символическая ссылка</td><td>Выводится строка цели (быстрая ссылка хранится в inode).</td></tr>
+<tr><td>Файл с «дырами»</td><td>Пропуски отдаются нулями, как при обычном чтении.</td></tr>
+<tr><td>Неинициализированный extent</td><td>Отдаётся нулями (так определено форматом).</td></tr>
+<tr><td>Каталог</td><td>Ошибка: это каталог. Используйте <code>get -r</code>.</td></tr>
+</table>
+
+<h2>Ошибки</h2>
+<table>
+<tr><th>Сообщение</th><th>Причина</th></tr>
+<tr><td><code>это каталог</code></td><td>Указан каталог; для извлечения нужен <code>get -r</code>.</td></tr>
+<tr><td><code>не удалось создать файл</code></td><td>Нет прав, занят файл или неверный путь.</td></tr>
+<tr><td><code>inline_data не поддерживается</code></td><td>Данные хранятся внутри inode.</td></tr>
+</table>
+
+<p><a href="cmd-get.html">get</a> · <a href="cmd-ls.html">ls</a> ·
+<a href="examples.html">Примеры</a></p>
+
+<p class="foot">ext4lab · справка · команда cat</p>
+</body>
+</html>

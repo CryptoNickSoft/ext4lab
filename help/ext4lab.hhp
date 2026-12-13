@@ -1,0 +1,38 @@
+[OPTIONS]
+Compatibility=1.1 or later
+Compiled file=ext4lab-build.chm
+Contents file=toc.hhc
+Index file=index.hhk
+Default topic=index.html
+Title=Ext4Lab Ч справка
+Language=0x419 Russian
+Display compile progress=No
+Full-text search=Yes
+Default Window=main
+Binary TOC=No
+Binary Index=No
+Create CHI file=No
+Flat=No
+
+[WINDOWS]
+main="Ext4Lab Ч справка","toc.hhc","index.hhk","index.html","index.html",,,,,0x23520,,0x384e,,,,,,,,0
+
+[FILES]
+index.html
+concepts.html
+cli.html
+cmd-parts.html
+cmd-info.html
+cmd-ls.html
+cmd-tree.html
+cmd-cat.html
+cmd-get.html
+cmd-rm.html
+cmd-check.html
+cmd-sparse.html
+examples.html
+internals.html
+limitations.html
+errors.html
+faq.html
+style.css

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>tree — дерево каталогов</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>tree — дерево каталогов</h1>
+
+<h2>Синтаксис</h2>
+<pre class="cmd">ext4lab tree &lt;образ&gt; [путь] [-d ГЛУБИНА] [--part N]</pre>
+
+<p>Рекурсивно обходит каталог и печатает дерево. Если путь не указан, используется корень
+<code>/</code>. Каталоги помечаются символом <code>/</code>, у файлов в скобках указан размер.</p>
+
+<h2>Пример</h2>
+<pre class="cmd">ext4lab tree test.ext4 / -d 3</pre>
+<pre>/
++-- hello.txt (17)
++-- big.bin (200000)
++-- frag.bin (12288)
++-- docs/
+|   +-- readme.md (20)
+|   +-- sub/
+|   |   +-- deep.txt (13)
++-- link (10)
++-- empty/
++-- bigdir/
+|   +-- f0 (7)
+|   +-- f1 (7)
+|   +-- f2 (7)
+|   +-- f3 (7)</pre>
+
+<h2>Ограничение глубины</h2>
+<p>Без <code>-d</code> глубина не ограничена. На больших системных разделах это может быть
+много строк и заметное время: каждый каталог читается отдельно, а для подробностей
+загружаются inode. Разумно начинать с <code>-d 1</code> или <code>-d 2</code>:</p>
+<pre class="cmd">ext4lab tree system.img /system -d 1</pre>
+<pre>/system/
++-- app/
++-- bin/
++-- etc/
++-- framework/
++-- lib/
++-- priv-app/
+...</pre>
+
+<h2>Как читать</h2>
+<ul>
+<li>Строка <code>+-- имя/</code> — каталог.</li>
+<li>Строка <code>+-- имя (N)</code> — файл размером N байт; для символической ссылки N —
+длина цели.</li>
+<li>Вертикальная черта <code>|</code> показывает уровень вложенности родителя.</li>
+</ul>
+
+<div class="tip">
+<b>Подсказка</b>
+Чтобы найти крупные файлы, используйте <code>ls -l</code> и сортировку: <code>tree</code>
+показывает размер, но не сортирует.
+</div>
+
+<h2>Ошибки</h2>
+<table>
+<tr><th>Сообщение</th><th>Действие</th></tr>
+<tr><td><code>нет такого пути или файла</code></td><td>Проверьте регистр и начало пути.</td></tr>
+<tr><td><code>каталог слишком велик</code></td><td>Каталог содержит более 64 млн блоков —
+такие образы не поддерживаются.</td></tr>
+<tr><td><code>битое extent-дерево</code></td><td>Повреждение метаданных. Проверьте образ
+командой <code>check</code> и <code>e2fsck</code>.</td></tr>
+</table>
+
+<p><a href="cmd-ls.html">ls</a> · <a href="cmd-get.html">get</a> ·
+<a href="cmd-check.html">check</a></p>
+
+<p class="foot">ext4lab · справка · команда tree</p>
+</body>
+</html>

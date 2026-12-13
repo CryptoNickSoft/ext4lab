@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>ls — содержимое каталога</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>ls — содержимое каталога</h1>
+
+<h2>Синтаксис</h2>
+<pre class="cmd">ext4lab ls &lt;образ&gt; &lt;путь&gt; [-l] [--part N]</pre>
+
+<p>Выводит имена записей каталога по одному в строке. Записи «.» и «..» показываются — так же,
+как в Linux при <code>ls -a</code>. Если путь указывает на файл, выводится сам путь.</p>
+
+<h2>Простой список</h2>
+<pre class="cmd">ext4lab ls system.img /system/app</pre>
+<pre>.
+..
+Settings
+SystemUI
+WebView
+...</pre>
+
+<h2>Подробный список</h2>
+<pre class="cmd">ext4lab ls system.img / -l</pre>
+<pre>drwxr-xr-x      4096        2 .
+drwxr-xr-x      4096        2 ..
+-rw-r--r--        17       11 hello.txt
+-rw-r--r--    200000       12 big.bin
+drwxr-xr-x      4096       13 docs
+lrwxrwxrwx        10       17 link
+drwxr-xr-x      4096       18 empty</pre>
+
+<table>
+<tr><th>Колонка</th><th>Смысл</th></tr>
+<tr><td>режим</td><td>Тип и права в стиле Linux: <code>d</code> — каталог, <code>l</code> —
+символическая ссылка, <code>-</code> — файл, <code>c</code>/<code>b</code> — устройства,
+<code>p</code> — FIFO, <code>s</code> — сокет.</td></tr>
+<tr><td>размер</td><td>Для файла — длина в байтах. Для каталога — значение <code>i_size</code>,
+то есть занятый объём каталога, а не число файлов. Для ссылки — длина цели.</td></tr>
+<tr><td>inode</td><td>Номер inode. Полезен, чтобы отличить жёсткие ссылки на один объект.</td></tr>
+<tr><td>имя</td><td>Имя записи.</td></tr>
+</table>
+
+<h2>Фильтрация и поиск</h2>
+<p>Вывод удобно обрабатывать в PowerShell:</p>
+<pre class="cmd">ext4lab ls system.img /system/app -l |
+  Select-String "^-" |
+  Sort-Object { [int]($_ -split '\s+')[-2] } -Descending |
+  Select-Object -First 10</pre>
+<p>Здесь выбираются обычные файлы и сортируются по размеру. Обратите внимание: размер и inode
+разделены пробелами, поэтому разбор строки прост.</p>
+
+<h2>Символические ссылки</h2>
+<pre class="cmd">ext4lab ls image.img / -l</pre>
+<pre>lrwxrwxrwx        10       17 link</pre>
+<p>Это «быстрая» ссылка: цель хранится прямо в inode. Извлечь её содержимое можно командой
+<code>cat</code> — будет выведена строка цели.</p>
+
+<h2>Ошибки</h2>
+<table>
+<tr><th>Сообщение</th><th>Причина</th></tr>
+<tr><td><code>нет такого пути или файла</code></td><td>Имя набрано с другим регистром или
+каталог не существует.</td></tr>
+<tr><td><code>компонент пути — не каталог</code></td><td>В середине пути указан файл.</td></tr>
+<tr><td><code>inline_data не поддерживается</code></td><td>В ФС включён режим хранения данных
+в inode; такой образ не поддерживается.</td></tr>
+</table>
+
+<p><a href="cmd-tree.html">tree</a> · <a href="cmd-cat.html">cat</a> ·
+<a href="examples.html">Примеры</a></p>
+
+<p class="foot">ext4lab · справка · команда ls</p>
+</body>
+</html>

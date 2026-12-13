@@ -1,0 +1,96 @@
+body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #1e1e1e;
+    background: #ffffff;
+    margin: 0;
+    padding: 0 26px 34px 26px;
+}
+h1 {
+    font-size: 23px;
+    font-weight: 600;
+    margin: 18px 0 6px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #b03030;
+    color: #111;
+}
+h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 26px 0 8px 0;
+    color: #111;
+}
+h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 20px 0 6px 0;
+    color: #222;
+}
+p { margin: 8px 0; }
+ul, ol { margin: 8px 0 8px 0; padding-left: 26px; }
+li { margin: 4px 0; }
+a { color: #a02020; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    background: #f4f4f4;
+    border: 1px solid #e0e0e0;
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: #202020;
+}
+pre {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    background: #f7f7f7;
+    border-left: 4px solid #8a8a8a;
+    margin: 10px 0;
+    padding: 9px 12px;
+    white-space: pre-wrap;
+    color: #1a1a1a;
+}
+pre.cmd {
+    background: #1f2225;
+    border-left: 4px solid #b03030;
+    color: #e6e6e6;
+}
+table {
+    border-collapse: collapse;
+    margin: 12px 0;
+    width: 100%;
+}
+th, td {
+    border: 1px solid #c8c8c8;
+    padding: 6px 9px;
+    text-align: left;
+    vertical-align: top;
+    font-size: 13px;
+}
+th { background: #efefef; font-weight: 600; }
+td code { border: none; background: transparent; padding: 0; }
+.note, .warn, .tip {
+    margin: 14px 0;
+    padding: 9px 13px;
+    border-left: 4px solid #888;
+    background: #fafafa;
+}
+.note { border-color: #3d8b5f; background: #f2faf5; }
+.warn { border-color: #b03030; background: #fdf3f3; }
+.tip  { border-color: #3a6ea5; background: #f2f7fd; }
+.note b, .warn b, .tip b { display: block; margin-bottom: 3px; }
+.path { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+.foot {
+    margin-top: 34px;
+    padding-top: 8px;
+    border-top: 1px solid #d8d8d8;
+    color: #777;
+    font-size: 11px;
+}
+.crumbs {
+    margin: 14px 0 0 0;
+    color: #777;
+    font-size: 12px;
+}

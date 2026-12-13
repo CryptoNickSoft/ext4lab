@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>get — извлечение на диск</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>get — извлечение файла или каталога</h1>
+
+<h2>Синтаксис</h2>
+<pre class="cmd">ext4lab get &lt;образ&gt; &lt;путь&gt; &lt;назначение&gt; [-r] [--part N]</pre>
+
+<p>Копирует объект из образа на диск Windows. Для одиночного файла третий аргумент — это имя
+создаваемого файла. Для каталога требуется <code>-r</code>, а третий аргумент — имя создаваемого
+каталога; вложенность воспроизводится.</p>
+
+<h2>Извлечение файла</h2>
+<pre class="cmd">ext4lab get system.img /system/build.prop C:\temp\build.prop</pre>
+<pre>готово</pre>
+
+<h2>Извлечение каталога</h2>
+<pre class="cmd">ext4lab get system.img /system/app C:\temp\app -r</pre>
+<pre>готово</pre>
+<p>На диске появится <code>C:\temp\app\</code> со всеми подкаталогами и файлами. Каталоги
+создаются по мере обхода.</p>
+
+<h2>Что сохраняется, а что нет</h2>
+<table>
+<tr><th>Свойство</th><th>Сохраняется</th></tr>
+<tr><td>Содержимое файлов</td><td>Да, байт-в-байт.</td></tr>
+<tr><td>Имена и структура каталогов</td><td>Да.</td></tr>
+<tr><td>Права POSIX, владелец, группа</td><td>Нет: NTFS не хранит их в том же виде.</td></tr>
+<tr><td>Время изменения и доступа</td><td>Нет.</td></tr>
+<tr><td>Символические ссылки</td><td>Нет: создаётся обычный файл со строкой цели.</td></tr>
+<tr><td>Жёсткие ссылки</td><td>Нет: каждый экземпляр копируется отдельно.</td></tr>
+<tr><td>Расширенные атрибуты (xattr)</td><td>Нет.</td></tr>
+</table>
+
+<div class="note">
+<b>Замечание</b>
+Отсутствие прав и владельцев — ограничение файловой системы назначения, а не ошибка чтения.
+Если нужны метаданные, извлекайте образ на Linux или используйте архив с сохранением атрибутов.
+</div>
+
+<h2>Символические ссылки</h2>
+<pre class="cmd">ext4lab get image.img /link out_link</pre>
+<p>В файле <code>out_link</code> окажется строка цели, например <code>/hello.txt</code>.
+Это ожидаемое поведение для Windows.</p>
+
+<h2>Рекурсия и защита</h2>
+<ul>
+<li>Без <code>-r</code> каталог не извлекается: выводится ошибка «это каталог — используйте -r».</li>
+<li>Утилита не следует по символическим ссылкам и не зацикливается на них.</li>
+<li>Служебные записи «.» и «..» пропускаются.</li>
+<li>Существующие файлы перезаписываются.</li>
+</ul>
+
+<h2>Проверка результата</h2>
+<pre class="cmd">ext4lab get test.ext4 /big.bin out.bin
+python -c "import hashlib;print(hashlib.sha256(open('out.bin','rb').read()).hexdigest())"</pre>
+
+<h2>Ошибки</h2>
+<table>
+<tr><th>Сообщение</th><th>Действие</th></tr>
+<tr><td><code>это каталог — используйте -r</code></td><td>Добавьте <code>-r</code>.</td></tr>
+<tr><td><code>не удалось создать каталог</code></td><td>Проверьте права и что путь не занят файлом.</td></tr>
+<tr><td><code>не удалось создать файл</code></td><td>Файл занят другой программой или нет прав.</td></tr>
+</table>
+
+<p><a href="cmd-cat.html">cat</a> · <a href="examples.html">Примеры</a></p>
+
+<p class="foot">ext4lab · справка · команда get</p>
+</body>
+</html>

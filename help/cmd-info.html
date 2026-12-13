@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>info — сведения о файловой системе</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>info — сведения о файловой системе</h1>
+
+<h2>Синтаксис</h2>
+<pre class="cmd">ext4lab info &lt;образ&gt; [--part N] [--offset БАЙТ]</pre>
+
+<p>Читает суперблок и выводит основные параметры: имя тома, размер блока и inode, объём,
+число групп, свободное место и включённые возможности. Команда ничего не меняет.</p>
+
+<h2>Пример</h2>
+<pre class="cmd">ext4lab info test.ext4</pre>
+<pre>образ: test.ext4
+том: TESTVOL
+  блок 4096B, inode 256B
+  объём 32 MiB, групп 1
+  свободно блоков 8059, inode 1000
+  metadata_csum
+  64bit
+  extents
+  flex_bg
+  dir_index</pre>
+
+<h2>Разбор вывода</h2>
+<table>
+<tr><th>Строка</th><th>Что означает</th></tr>
+<tr><td><code>образ:</code></td><td>Фактически открытый носитель. Для раздела выводится
+<code>файл@смещение</code>, для sparse — суффикс <code>(sparse)</code>.</td></tr>
+<tr><td><code>том:</code></td><td>Метка тома из суперблока. Может быть пустой.</td></tr>
+<tr><td>блок / inode</td><td>Размер блока ФС и размер inode. Влияют на плотность и на объём
+служебных данных.</td></tr>
+<tr><td>объём / групп</td><td>Полный размер ФС и число групп размещения.</td></tr>
+<tr><td>свободно</td><td>Свободные блоки и inode по суперблоку. Именно эти значения
+<code>rm</code> увеличивает при удалении.</td></tr>
+<tr><td>возможности</td><td>Включённые признаки: <code>metadata_csum</code>, <code>64bit</code>,
+<code>extents</code>, <code>flex_bg</code>, <code>dir_index</code> и другие.</td></tr>
+</table>
+
+<h2>Особые пометки</h2>
+<table>
+<tr><th>Пометка</th><th>Значение</th></tr>
+<tr><td><code>(sparse)</code></td><td>Образ в разреженном формате. Чтение поддерживается,
+запись — нет; для правки нужен <code>unsparse</code>.</td></tr>
+<tr><td><code>(не размонтирована чисто)</code></td><td>ФС помечена как смонтированная или
+содержащая ошибки. <code>rm</code> откажется работать: сначала нужен <code>e2fsck</code>.</td></tr>
+</table>
+
+<h2>Пример с разделом</h2>
+<pre class="cmd">ext4lab info disk.img --part 0</pre>
+<pre>образ: disk.img@1048576
+том: TESTVOL
+  блок 4096B, inode 256B
+  объём 32 MiB, групп 1
+  ...</pre>
+
+<h2>Зачем это перед удалением</h2>
+<ul>
+<li>Убедиться, что открыт нужный образ и раздел.</li>
+<li>Запомнить исходные значения «свободно блоков» и «свободно inode», чтобы после удаления
+убедиться, что счётчики выросли ровно на освобождённое.</li>
+<li>Проверить, что ФС чистая и не содержит неподдерживаемых возможностей.</li>
+</ul>
+
+<div class="tip">
+<b>Подсказка</b>
+Если <code>info</code> сообщает о неподдерживаемой возможности, дальнейшие команды для этого
+образа не имеют смысла. Список поддерживаемых возможностей — в разделе
+<a href="limitations.html">Ограничения</a>.
+</div>
+
+<p><a href="cmd-parts.html">parts</a> · <a href="cmd-check.html">check</a> ·
+<a href="concepts.html">Как это работает</a></p>
+
+<p class="foot">ext4lab · справка · команда info</p>
+</body>
+</html>

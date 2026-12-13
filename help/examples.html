@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Примеры</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>Примеры</h1>
+
+<p>Ниже — сквозные сценарии с командами и ожидаемым результатом. Все примеры предполагают, что
+<code>ext4lab.exe</code> находится в текущем каталоге или в <code>PATH</code>.</p>
+
+<h2>1. Осмотреть образ</h2>
+<p>Начните с общих сведений и корня файловой системы.</p>
+<pre class="cmd">ext4lab info system.img
+ext4lab ls   system.img /
+ext4lab tree system.img /system -d 2</pre>
+
+<pre>образ: system.img
+том: system
+  блок 4096B, inode 256B
+  объём 2048 MiB, групп 16
+  свободно блоков 123456, inode 45678
+  metadata_csum
+  64bit
+  extents
+  flex_bg
+  dir_index</pre>
+
+<p>Если в первой строке появилось <code>(sparse)</code>, образ разреженный: читать можно,
+изменять — после распаковки.</p>
+
+<h2>2. Извлечь файл и каталог</h2>
+<pre class="cmd">ext4lab get system.img /system/build.prop C:\work\build.prop
+ext4lab get system.img /system/app     C:\work\app -r</pre>
+
+<p>Проверка целостности извлечённого файла:</p>
+<pre class="cmd">ext4lab cat system.img /system/build.prop -o C:\work\build2.prop
+certutil -hashfile C:\work\build.prop  SHA256
+certutil -hashfile C:\work\build2.prop SHA256</pre>
+
+<p>Хеши совпадают — чтение корректно.</p>
+
+<h2>3. Удалить приложение и перепаковать</h2>
+<p>Основной сценарий: убрать лишний каталог из системного раздела и вернуть образ в sparse.</p>
+
+<h3>Шаг 1. Распаковать</h3>
+<pre class="cmd">ext4lab unsparse system.img system.raw</pre>
+<pre>готово: 2147483648 байт</pre>
+
+<h3>Шаг 2. Убедиться, что нашли то, что нужно</h3>
+<pre class="cmd">ext4lab ls system.raw /system/app -l</pre>
+<pre>drwxr-xr-x      4096     1234 .
+drwxr-xr-x      4096      100 ..
+drwxr-xr-x      8192     1235 Лишнее
+drwxr-xr-x      8192     1240 Нужное</pre>
+
+<h3>Шаг 3. Удалить</h3>
+<pre class="cmd">ext4lab rm system.raw /system/app/Лишнее -r</pre>
+<pre>удалено: /system/app/Лишнее</pre>
+
+<h3>Шаг 4. Проверить</h3>
+<pre class="cmd">ext4lab check system.raw</pre>
+<pre>структура согласована, ошибок нет</pre>
+<p>Дополнительно сравните <code>info</code> до и после: счётчики «свободно блоков» и
+«свободно inode» должны вырасти.</p>
+
+<h3>Шаг 5. Упаковать</h3>
+<pre class="cmd">ext4lab sparsify system.raw system_new.img</pre>
+<pre>готово: 2147483648 байт -> sparse</pre>
+
+<h3>Шаг 6. Убедиться, что размер тот же</h3>
+<pre class="cmd">ext4lab info system_new.img</pre>
+<p>Логический объём, число групп и <code>total_blks</code> совпадают с исходными. Размер
+файла <code>.img</code> может не измениться — это нормально (см.
+<a href="cmd-sparse.html">sparse</a>).</p>
+
+<h2>4. Образ диска с разметкой</h2>
+<p>Если в файле лежит не одна ФС, а таблица разделов, сначала посмотрите её.</p>
+<pre class="cmd">ext4lab parts disk.img</pre>
+<pre>  [0] gpt                 8388608 B  boot
+      type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B  start=1048576
+  [1] gpt              2147483648 B  system
+      type=0FC63DAF-8483-4772-8E79-3D69D8477DE4  start=9437184</pre>
+
+<p>Дальше номер раздела передаётся параметром <code>--part</code>:</p>
+<pre class="cmd">ext4lab info disk.img --part 1
+ext4lab ls   disk.img / --part 1
+ext4lab rm   disk.img /system/app/Лишнее -r --part 1</pre>
+
+<p>Если разметка нестандартная или её нет, используйте смещение в байтах:</p>
+<pre class="cmd">ext4lab info disk.img --offset 0x900000</pre>
+
+<h2>5. Физический диск</h2>
+<div class="warn">
+<b>Осторожно</b>
+Изменения на физическом диске необратимы и применяются сразу. Убедитесь, что выбрали верный
+диск и раздел. Для удаления обязателен флаг <code>-y</code>.
+</div>
+
+<pre class="cmd">ext4lab parts \\.\PhysicalDrive2
+ext4lab ls   \\.\PhysicalDrive2 / --part 1
+ext4lab rm   \\.\PhysicalDrive2 /system/app/Old -r --part 1 -y</pre>
+
+<p>Команда требует запуска от имени администратора. Windows не монтирует ext4, поэтому
+конфликта с драйверами нет.</p>
+
+<h2>6. Пакетная обработка в PowerShell</h2>
+<p>Удаление набора каталогов с остановкой при первой ошибке:</p>
+<pre class="cmd">$img = "system.raw"
+$targets = @(
+    "/system/app/App1",
+    "/system/app/App2",
+    "/system/priv-app/App3"
+)
+foreach ($p in $targets) {
+    ext4lab rm $img $p -r
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Остановка на $p"
+        break
+    }
+}
+ext4lab check $img</pre>
+
+<p>Массовая проверка образов:</p>
+<pre class="cmd">Get-ChildItem *.img | ForEach-Object {
+    ext4lab check $_.FullName | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Host "Проблема: $($_.Name)" }
+}</pre>
+
+<h2>7. Полная проверка после правок</h2>
+<pre class="cmd">ext4lab check system.raw</pre>
+<p>Затем на Linux или в WSL:</p>
+<pre class="cmd">e2fsck -fn system.raw
+sudo mount -o loop,ro system.raw /mnt/check
+ls /mnt/check/system/app
+sudo umount /mnt/check</pre>
+<p><code>e2fsck -fn</code> ничего не меняет и показывает, остались ли замечания. Для исправления
+необязательных полей (например, счётчика неиспользуемых inode) выполните
+<code>e2fsck -f</code>.</p>
+
+<h2>8. Если что-то пошло не так</h2>
+<table>
+<tr><th>Симптом</th><th>Что делать</th></tr>
+<tr><td><code>sparse-образ только для чтения</code></td>
+    <td>Распакуйте: <code>ext4lab unsparse in.img raw.raw</code> и работайте с <code>raw.raw</code>.</td></tr>
+<tr><td><code>ФС не была чисто размонтирована</code></td>
+    <td>Прогоните <code>e2fsck -f</code> на Linux, затем повторите удаление.</td></tr>
+<tr><td><code>в журнале есть невыполненные операции</code></td>
+    <td>То же: нужен <code>e2fsck</code>, который воспроизведёт журнал.</td></tr>
+<tr><td><code>каталог не пуст — нужен флаг -r</code></td>
+    <td>Добавьте <code>-r</code> или удалите содержимое по одному.</td></tr>
+<tr><td><code>нет такого пути или файла</code></td>
+    <td>Проверьте регистр: в ext4 он важен. Смотрите <code>ls</code> родительского каталога.</td></tr>
+<tr><td><code>неподдерживаемая возможность</code></td>
+    <td>См. <a href="limitations.html">Ограничения</a>: образ нужно обрабатывать другим инструментом.</td></tr>
+</table>
+
+<p><a href="cmd-rm.html">rm</a> · <a href="cmd-sparse.html">sparse</a> ·
+<a href="errors.html">Ошибки</a></p>
+
+<p class="foot">ext4lab · справка · Примеры</p>
+</body>
+</html>

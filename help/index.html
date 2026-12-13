@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>ext4lab — обзор</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<h1>ext4lab — работа с ext4 без монтирования</h1>
+
+<p><b>ext4lab</b> — консольная утилита для Windows, которая читает и правит файловую систему
+ext2/ext3/ext4 прямо в файле-образе, в Android-образе формата sparse или на физическом диске
+(MBR/GPT), не монтируя её. Утилита не требует драйверов, сторонних DLL и прав администратора —
+кроме случая, когда открывается физический диск.</p>
+
+<div class="warn">
+<b>Перед любой правкой сделайте копию.</b>
+Операция <code>rm</code> необратима: содержимое освобождённых блоков не сохраняется отдельно,
+а восстановление удалённых файлов средствами утилиты не предусмотрено.
+</div>
+
+<h2>Что умеет утилита</h2>
+<ul>
+<li><b>Читать</b> суперблок, группы, inode, extent-деревья и каталоги, включая индексированные
+каталоги (<code>dir_index</code>), косвенные блоки старых ФС и быстрые символические ссылки.</li>
+<li><b>Показывать</b> содержимое: <code>info</code>, <code>ls</code>, <code>tree</code>,
+<code>cat</code>, а также извлекать файлы и каталоги на диск: <code>get</code>.</li>
+<li><b>Удалять</b> файлы и каталоги (<code>rm</code>, <code>rm -r</code>) с корректным обновлением
+битмапов, счётчиков групп и суперблока, поля <code>links</code> родителя и контрольных сумм
+<code>metadata_csum</code>.</li>
+<li><b>Проверять</b> структурную согласованность образа: <code>check</code>.</li>
+<li><b>Работать со sparse</b>: распаковка <code>unsparse</code> и упаковка <code>sparsify</code>.</li>
+<li><b>Разбирать разметку</b> диска: <code>parts</code>, выбор раздела через <code>--part</code>,
+смещение через <code>--offset</code>.</li>
+</ul>
+
+<h2>Быстрый старт</h2>
+<pre class="cmd">ext4lab info  system.img
+ext4lab ls    system.img /system/app -l
+ext4lab tree  system.img /system -d 2
+ext4lab get   system.img /system/build.prop build.prop
+ext4lab check system.img</pre>
+
+<p>Правка образа:</p>
+<pre class="cmd">ext4lab unsparse  system.img system.raw
+ext4lab rm        system.raw /system/app/Лишнее -r
+ext4lab check     system.raw
+ext4lab sparsify  system.raw system_new.img</pre>
+
+<h2>Как читать справку</h2>
+<table>
+<tr><th>Раздел</th><th>О чём</th></tr>
+<tr><td><a href="concepts.html">Как это работает</a></td>
+    <td>Устройство ext4 в объёме, нужном для понимания действий утилиты: суперблок, группы,
+    битмапы, inode, extent, каталоги, контрольные суммы, формат sparse, GPT/MBR.</td></tr>
+<tr><td><a href="cli.html">Синтаксис и общие параметры</a></td>
+    <td>Правила записи путей, параметры <code>--part</code> и <code>--offset</code>,
+    коды возврата, вывод.</td></tr>
+<tr><td><a href="cmd-parts.html">Команды</a></td>
+    <td>Подробное описание каждой команды с примерами и разбором вывода.</td></tr>
+<tr><td><a href="examples.html">Примеры</a></td>
+    <td>Сквозные сценарии: осмотр образа, извлечение, удаление и перепаковка,
+    работа с разделами и физическими дисками, пакетная обработка.</td></tr>
+<tr><td><a href="internals.html">Что меняется на диске</a></td>
+    <td>Пошагово: какие поля и контрольные суммы обновляются при удалении и почему.</td></tr>
+<tr><td><a href="limitations.html">Ограничения</a></td>
+    <td>Поддерживаемые и неподдерживаемые возможности, риски, правила безопасности.</td></tr>
+<tr><td><a href="errors.html">Ошибки</a></td>
+    <td>Таблица сообщений, причин и действий.</td></tr>
+<tr><td><a href="faq.html">Вопросы и ответы</a></td>
+    <td>Короткие ответы на частые вопросы.</td></tr>
+</table>
+
+<h2>Требования</h2>
+<ul>
+<li>Windows 7 или новее, 64-разрядная версия.</li>
+<li>Права администратора нужны только для открытия физического диска
+(<code>\\.\PhysicalDriveN</code>); для файлов-образов — нет.</li>
+<li>Свободное место на диске для распакованного образа (см. <a href="cmd-sparse.html">sparse</a>).</li>
+</ul>
+
+<h2>Состав поставки</h2>
+<table>
+<tr><th>Путь</th><th>Назначение</th></tr>
+<tr><td><code>ext4lab.exe</code></td><td>Готовая утилита, самодостаточный файл.</td></tr>
+<tr><td><code>src\</code></td><td>Исходный код на C++ (без внешних зависимостей).</td></tr>
+<tr><td><code>build.cmd</code></td><td>Сборка компилятором MinGW g++.</td></tr>
+<tr><td><code>tests\</code></td><td>Генератор тестового образа и независимый валидатор на Python.</td></tr>
+<tr><td><code>help\</code></td><td>Исходники этой справки и проект CHM.</td></tr>
+</table>
+
+<p class="foot">ext4lab · справка · раздел «Обзор»</p>
+</body>
+</html>
